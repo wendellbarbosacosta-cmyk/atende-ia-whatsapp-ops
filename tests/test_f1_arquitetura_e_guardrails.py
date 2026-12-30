@@ -154,6 +154,7 @@ def test_higiene_privacidade_no_repositorio() -> None:
         texto = arquivo.read_text(encoding="utf-8", errors="ignore")
         for termo in proibidos:
             assert termo not in texto, f"Dado proibido '{termo}' em {arquivo.relative_to(ROOT)}"
-        assert not re.search(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b", texto) or (
-            "123.456.789-00" in texto
+        texto_sem_dummy = texto.replace("123.456.789-00", "")
+        assert not re.search(
+            r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b", texto_sem_dummy
         ), f"Possível CPF real em {arquivo.relative_to(ROOT)}"

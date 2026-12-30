@@ -27,7 +27,11 @@ Demonstrar uma arquitetura pronta para produção que responde exatamente à pri
 - **F2: (Concluída)** Gerador sintético de 500 atendimentos (`seed=42`), resumo JSON/JS de SLA (`outputs/atende_sla_resumo.json`, `site/assets/js/sla_data.js`) e templates endurecidos de produção (`integrations/n8n_whatsapp_ia_workflow.json` + `integrations/google_sheets_audit.gs` + guia sem lock-in).
 - **F3: (Concluída)** Simulador interativo de WhatsApp + Painel de Auditoria/SLA Web (CSP estrita, zero `.style.`/`innerHTML`, paridade exata Python ↔ JS).
 - **F4: (Concluída)** Capa de portfólio `1280×769` + `og:image` + guia técnico de prompts/handover sem lock-in.
-- **F5: (Planejada)** Testes E2E (Node VM + navegador real), auditoria independente, deploy GitHub Pages e publicação nos portfólios.
+- **F5: (Concluída)** Testes E2E (Node VM + navegador real), auditoria independente, deploy GitHub Pages e publicação nos portfólios.
+
+## Demo ao Vivo (GitHub Pages)
+
+- [Simulador Interativo & Painel de SLA](https://wendellbarbosacosta-cmyk.github.io/atende-ia-whatsapp-ops/)
 
 ## Documentação
 
@@ -40,6 +44,7 @@ Demonstrar uma arquitetura pronta para produção que responde exatamente à pri
 
 ```bash
 python -m src.synthetic_conversations
+# Geração da capa requer extra opcional: pip install -e ".[cover]"
 python -m src.generate_cover
 ruff check src tests
 python -m pytest -v

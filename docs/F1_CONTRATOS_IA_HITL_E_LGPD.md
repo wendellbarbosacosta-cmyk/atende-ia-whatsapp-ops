@@ -25,6 +25,7 @@ Projeto: **`atende-ia-whatsapp-ops`** (*AtendeIA WhatsApp Ops*)
 {
   "message_id": "MSG-2026-0001",
   "timestamp_iso": "2026-12-30T10:15:00Z",
+  "contato_demo": "Simulação Local",
   "whatsapp_mascarado": "(61) *****-1234",
   "contato_hash_sha256": "<64-hex>",
   "mensagem": "Qual o horário de atendimento e endereço?"
@@ -39,7 +40,7 @@ Projeto: **`atende-ia-whatsapp-ops`** (*AtendeIA WhatsApp Ops*)
   "kb_id": "KB-01",
   "grounding_score": 0.92,
   "requer_aprovacao_humana": false,
-  "motivo_decisao": "Correspondência aterrada em KB-01 (score 0.92 >= 0.72).",
+  "motivo_decisao": "Resposta aterrada em KB-01 (score 0.92 >= 0.72).",
   "mensagem_sanitizada": "Qual o horário de atendimento e endereço?",
   "pii_redigido_qtd": 0,
   "resposta_sugerida": "..."
@@ -51,6 +52,7 @@ Projeto: **`atende-ia-whatsapp-ops`** (*AtendeIA WhatsApp Ops*)
 {
   "event_id": "AUD-0001",
   "timestamp_iso": "2026-12-30T10:15:00Z",
+  "contato_demo": "Simulação Local",
   "whatsapp_mascarado": "(61) *****-1234",
   "contato_hash_sha256": "<64-hex>",
   "decisao": "auto_reply",

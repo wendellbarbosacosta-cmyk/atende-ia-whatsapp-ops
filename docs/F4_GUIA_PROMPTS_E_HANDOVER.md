@@ -93,7 +93,7 @@ python -m src.synthetic_conversations
 pip install -e ".[cover]"
 python -m src.generate_cover
 
-# Lint e suíte completa (F1 a F4)
+# Lint e suíte completa (F1 a F5)
 ruff check src tests
 python -m pytest -v
 ```

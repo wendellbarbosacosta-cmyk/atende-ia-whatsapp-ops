@@ -197,7 +197,7 @@
 
   function unescapeHtmlBasic(texto) {
     return texto
-      .replace(/&#x([0-9a-fA-F]+);/g, function (_, hex) {
+      .replace(/&#x([0-9a-fA-F]+);/gi, function (_, hex) {
         const code = parseInt(hex, 16);
         return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
       })
@@ -209,6 +209,7 @@
       .replace(/&gt;/gi, ">")
       .replace(/&quot;/gi, "\"")
       .replace(/&apos;|&#39;/gi, "'")
+      .replace(/&nbsp;/gi, " ")
       .replace(/&amp;/gi, "&");
   }
 
@@ -342,16 +343,22 @@
         bytes.push(c);
       } else if (c < 0x800) {
         bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
-      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
-        const c2 = str.charCodeAt(i + 1);
-        const cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
-        bytes.push(
-          0xf0 | (cp >> 18),
-          0x80 | ((cp >> 12) & 0x3f),
-          0x80 | ((cp >> 6) & 0x3f),
-          0x80 | (cp & 0x3f)
-        );
-        i += 1;
+      } else if (c >= 0xd800 && c <= 0xdbff) {
+        if (i + 1 < str.length) {
+          const c2 = str.charCodeAt(i + 1);
+          if (c2 >= 0xdc00 && c2 <= 0xdfff) {
+            const cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
+            bytes.push(
+              0xf0 | (cp >> 18),
+              0x80 | ((cp >> 12) & 0x3f),
+              0x80 | ((cp >> 6) & 0x3f),
+              0x80 | (cp & 0x3f)
+            );
+            i += 1;
+            continue;
+          }
+        }
+        bytes.push(0xef, 0xbf, 0xbd);
       } else {
         bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
       }
@@ -593,11 +600,14 @@
       typeof ev.intencao === "string" &&
       typeof ev.grounding_score === "number" &&
       Number.isFinite(ev.grounding_score) &&
+      ev.grounding_score >= 0 &&
+      ev.grounding_score <= 1 &&
       typeof ev.pii_redigido_qtd === "number" &&
-      Number.isFinite(ev.pii_redigido_qtd) &&
+      Number.isInteger(ev.pii_redigido_qtd) &&
       ev.pii_redigido_qtd >= 0 &&
       typeof ev.tempo_resposta_seg === "number" &&
-      Number.isFinite(ev.tempo_resposta_seg)
+      Number.isFinite(ev.tempo_resposta_seg) &&
+      ev.tempo_resposta_seg >= 0
     );
   }
 
