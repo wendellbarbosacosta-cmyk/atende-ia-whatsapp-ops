@@ -26,7 +26,7 @@ Demonstrar uma arquitetura pronta para produção que responde exatamente à pri
 - **F1: (Concluída)** Arquitetura em grafos (Mermaid em texto), Design System Indigo/Esmeralda, contratos `AI-01`–`AI-07`, `src/guardrails.py`, `src/triage_engine.py` (8 artigos KB), testes e CI.
 - **F2: (Concluída)** Gerador sintético de 500 atendimentos (`seed=42`), resumo JSON/JS de SLA (`outputs/atende_sla_resumo.json`, `site/assets/js/sla_data.js`) e templates endurecidos de produção (`integrations/n8n_whatsapp_ia_workflow.json` + `integrations/google_sheets_audit.gs` + guia sem lock-in).
 - **F3: (Concluída)** Simulador interativo de WhatsApp + Painel de Auditoria/SLA Web (CSP estrita, zero `.style.`/`innerHTML`, paridade exata Python ↔ JS).
-- **F4: (Planejada)** Capa de portfólio `1280×769` + `og:image` + guia técnico de prompts/handover sem lock-in.
+- **F4: (Concluída)** Capa de portfólio `1280×769` + `og:image` + guia técnico de prompts/handover sem lock-in.
 - **F5: (Planejada)** Testes E2E (Node VM + navegador real), auditoria independente, deploy GitHub Pages e publicação nos portfólios.
 
 ## Documentação
@@ -34,11 +34,13 @@ Demonstrar uma arquitetura pronta para produção que responde exatamente à pri
 - [Arquitetura e Engenharia de Grafos](docs/F1_ARQUITETURA_E_GRAFO.md)
 - [Contratos de IA, HITL, Guardrails & LGPD](docs/F1_CONTRATOS_IA_HITL_E_LGPD.md)
 - [Guia de Integrações (n8n & Google Sheets)](integrations/README_INTEGRACOES.md)
+- [Guia Técnico de Prompts e Handover sem Lock-in](docs/F4_GUIA_PROMPTS_E_HANDOVER.md)
 
-## Como executar gerador, lint e testes
+## Como executar gerador, capa, lint e testes
 
 ```bash
 python -m src.synthetic_conversations
+python -m src.generate_cover
 ruff check src tests
 python -m pytest -v
 ```
