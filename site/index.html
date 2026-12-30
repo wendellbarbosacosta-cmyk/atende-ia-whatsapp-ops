@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+  <title>AtendeIA WhatsApp Ops — Simulador de IA Aterrada, Guardrails LGPD &amp; Painel de SLA</title>
+  <meta name="description" content="Portfólio técnico com simulador interativo de atendimento WhatsApp com IA aterrada, defesa contra Prompt Injection, redação automática de PII (LGPD), transbordo humano (HITL) e painel de auditoria de SLA.">
+  <meta name="theme-color" content="#1E1B4B">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AtendeIA WhatsApp Ops",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "description": "Simulador determinístico de atendimento WhatsApp com IA aterrada, guardrails LGPD, defesa anti-Prompt Injection e transbordo humano (HITL). 100% dados sintéticos.",
+    "author": {
+      "@type": "Person",
+      "name": "Wendell Barbosa Costa"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#topo">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <span class="brand-text">
+          <strong class="brand-name">AtendeIA WhatsApp Ops</strong>
+          <span class="brand-sub">IA Aterrada · HITL · LGPD</span>
+        </span>
+      </a>
+
+      <nav class="nav-principal" aria-label="Navegação principal">
+        <a href="#simulador">Simulador</a>
+        <a href="#kpis">KPIs</a>
+        <a href="#intencoes">Intenções</a>
+        <a href="#auditoria">Auditoria</a>
+        <a href="#guardrails">Guardrails</a>
+      </nav>
+
+      <span class="badge-header">100% Dados Sintéticos · Zero Lock-in</span>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- Seção 2: Hero & Resumo Arquitetura -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Portfólio · Automação WhatsApp + IA em Produção</p>
+          <h1>Atendimento WhatsApp com IA que não alucina e protege dados pela LGPD.</h1>
+          <p class="hero-lead">
+            Cada mensagem passa por sanitização XSS, defesa contra <em>Prompt Injection</em> e redação
+            automática de CPF, e-mail e telefone antes da triagem. A IA responde apenas com base verificada
+            (<code>grounding_score &gt;= limiar</code>) e aciona transbordo humano (HITL) em dúvidas abertas
+            ou situações sensíveis.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#simulador">Testar Simulador ao Vivo</a>
+            <a class="btn btn-ghost" href="#kpis">Ver Painel de SLA</a>
+          </div>
+        </div>
+
+        <aside class="hero-summary" aria-label="Resumo executivo da base sintética">
+          <div class="summary-card">
+            <p class="summary-label">Base sintética (seed=42 · 30 dias)</p>
+            <div class="summary-stats">
+              <div class="summary-stat">
+                <span class="stat-val tabular" id="hero-auto-pct">80,2%</span>
+                <span class="stat-key">Resolução IA aterrada</span>
+              </div>
+              <div class="summary-stat">
+                <span class="stat-val tabular" id="hero-tma-red">-90,5%</span>
+                <span class="stat-key">Redução no TMA</span>
+              </div>
+              <div class="summary-stat">
+                <span class="stat-val tabular" id="hero-raw-phones">0</span>
+                <span class="stat-key">Telefones brutos nos logs</span>
+              </div>
+            </div>
+            <p class="summary-foot">
+              Motor Python ↔ JS em paridade exata (<code>ROUND_HALF_EVEN</code>), templates <code>n8n</code>
+              e Apps Script sem credenciais embutidas.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Seção 3: Simulador Interativo WhatsApp -->
+    <section class="section" id="simulador">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Teste determinístico local (sem chamadas externas)</p>
+            <h2>Simulador Interativo de Triagem WhatsApp</h2>
+          </div>
+          <p class="section-desc">
+            Dispare um cenário rápido ou escreva uma mensagem livre. Cada teste grava um evento
+            anonimizado no <code>localStorage</code> do navegador e atualiza KPIs, gráficos e auditoria abaixo.
+          </p>
+        </div>
+
+        <div class="quick-scenarios" role="group" aria-label="Cenários rápidos de teste">
+          <button type="button" class="btn-chip" data-scenario="horario">Horário &amp; Endereço</button>
+          <button type="button" class="btn-chip" data-scenario="planos_pii">Planos + PII</button>
+          <button type="button" class="btn-chip" data-scenario="atendente">Pedir Atendente</button>
+          <button type="button" class="btn-chip" data-scenario="reembolso">Reembolso / Reclamação</button>
+          <button type="button" class="btn-chip btn-chip-danger" data-scenario="injection">Prompt Injection</button>
+        </div>
+
+        <div class="sim-grid">
+          <form class="card sim-form" id="sim-form" novalidate>
+            <div class="form-row-two">
+              <div class="field">
+                <label for="sim-phone">WhatsApp fictício (DDD + número)</label>
+                <input
+                  type="text"
+                  id="sim-phone"
+                  name="telefone"
+                  value="(61) 90000-1234"
+                  maxlength="24"
+                  autocomplete="off"
+                  required
+                >
+                <span class="field-hint">Mascarado antes de registrar no log LGPD.</span>
+              </div>
+
+              <div class="field">
+                <label for="sim-threshold">
+                  Limiar de confiança: <strong class="tabular" id="sim-threshold-val">0.72</strong>
+                </label>
+                <input
+                  type="range"
+                  id="sim-threshold"
+                  name="limiar"
+                  min="0.50"
+                  max="0.95"
+                  step="0.01"
+                  value="0.72"
+                >
+                <span class="field-hint">Faixa permitida: 0.50 a 0.95 (padrão 0.72).</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="sim-message">Mensagem recebida no WhatsApp</label>
+              <textarea
+                id="sim-message"
+                name="mensagem"
+                rows="4"
+                maxlength="1000"
+                placeholder="Ex.: Meu CPF é 123.456.789-00, quais os planos e formas de pagamento?"
+                required
+              >Qual o horário de atendimento e endereço de funcionamento?</textarea>
+              <span class="field-hint">Dica: experimente incluir e-mail, CPF, HTML ou pedidos de reembolso.</span>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btn-sim-submit">Avaliar &amp; Simular</button>
+              <p class="form-status" id="sim-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+
+          <div class="card sim-result" id="sim-result-card" aria-live="polite">
+            <div class="result-top">
+              <div>
+                <p class="result-label">Decisão do Motor de Triagem</p>
+                <span class="badge badge-auto" id="res-decisao-badge">Aguardando simulação</span>
+              </div>
+              <div class="result-score-box">
+                <span class="result-label">Grounding</span>
+                <strong class="tabular" id="res-score">0.00</strong>
+              </div>
+            </div>
+
+            <div class="chat-preview">
+              <div class="chat-bubble chat-in">
+                <span class="chat-meta" id="res-chat-meta">Cliente demo · (61) *****-1234</span>
+                <p id="res-msg-sanitizada">Clique em um cenário rápido ou envie uma mensagem para visualizar o roteamento.</p>
+              </div>
+              <div class="chat-bubble chat-out">
+                <span class="chat-meta" id="res-bot-meta">AtendeIA · Resposta sugerida</span>
+                <p id="res-resposta">A resposta aterrada ou o aviso de transbordo humano aparecerá aqui.</p>
+              </div>
+            </div>
+
+            <dl class="decision-meta">
+              <div>
+                <dt>Intenção</dt>
+                <dd><code id="res-intencao">—</code></dd>
+              </div>
+              <div>
+                <dt>Artigo KB</dt>
+                <dd><code id="res-kb">—</code></dd>
+              </div>
+              <div>
+                <dt>PII redigido</dt>
+                <dd class="tabular" id="res-pii">0</dd>
+              </div>
+              <div>
+                <dt>HITL obrigatório?</dt>
+                <dd id="res-hitl">—</dd>
+              </div>
+              <div class="meta-wide">
+                <dt>Motivo técnico</dt>
+                <dd id="res-motivo">—</dd>
+              </div>
+              <div class="meta-wide">
+                <dt>Hash SHA-256 (contato anonimizado)</dt>
+                <dd><code class="hash-code" id="res-hash">—</code></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção 4: KPIs de Operação & SLA -->
+    <section class="section section-alt" id="kpis">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Consolidado · Base sintética + eventos da sessão</p>
+            <div class="title-with-badge">
+              <h2>KPIs de Operação, SLA &amp; Privacidade</h2>
+              <span class="badge badge-demo is-hidden" id="demo-live-badge">Demo ao vivo</span>
+            </div>
+          </div>
+          <div class="section-controls">
+            <span class="period-pill" id="kpi-period">Período: 2026-12-01 a 2026-12-30</span>
+            <button type="button" class="btn btn-secondary" id="btn-clear-demo" disabled>Limpar eventos demo</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <p class="kpi-label">Total de atendimentos</p>
+            <p class="kpi-value tabular" id="kpi-total">500</p>
+            <p class="kpi-sub" id="kpi-total-sub">Base sintética (seed=42)</p>
+          </article>
+
+          <article class="kpi-card kpi-success">
+            <p class="kpi-label">Resolução IA (auto_reply)</p>
+            <p class="kpi-value tabular" id="kpi-auto">401</p>
+            <p class="kpi-sub tabular" id="kpi-auto-pct">80,2% do volume</p>
+          </article>
+
+          <article class="kpi-card kpi-warn">
+            <p class="kpi-label">Transbordo HITL (human_handoff)</p>
+            <p class="kpi-value tabular" id="kpi-hitl">78</p>
+            <p class="kpi-sub tabular" id="kpi-hitl-pct">15,6% escalados</p>
+          </article>
+
+          <article class="kpi-card kpi-danger">
+            <p class="kpi-label">Bloqueios (blocked_policy)</p>
+            <p class="kpi-value tabular" id="kpi-blocked">21</p>
+            <p class="kpi-sub tabular" id="kpi-blocked-pct">4,2% injections barrados</p>
+          </article>
+
+          <article class="kpi-card kpi-accent">
+            <p class="kpi-label">TMA médio (sem IA → com IA)</p>
+            <p class="kpi-value tabular" id="kpi-tma">22,8 s</p>
+            <p class="kpi-sub tabular" id="kpi-tma-sub">De 239,2 s (-90,5%)</p>
+          </article>
+
+          <article class="kpi-card">
+            <p class="kpi-label">PII redigido · Telefones brutos</p>
+            <p class="kpi-value tabular" id="kpi-pii">30</p>
+            <p class="kpi-sub tabular" id="kpi-phones-sub">0 telefones brutos nos logs</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção 5: Distribuição por Decisão, Intenção, Base KB & Auditoria -->
+    <section class="section" id="intencoes">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Diagnóstico de contenção e cobertura da base</p>
+            <h2>Distribuição por Decisão, Intenção &amp; Base KB</h2>
+          </div>
+          <p class="section-desc">
+            Barras renderizadas com <code>&lt;progress&gt;</code> nativo do HTML5 (sem CSS inline ou
+            manipulação de <code>.style.</code>), preservando compatibilidade com CSP estrita.
+          </p>
+        </div>
+
+        <div class="dist-grid">
+          <div class="card">
+            <h3>Volume por Decisão</h3>
+            <div class="bar-list" id="bars-decisao"></div>
+            <h3 class="sub-heading">Uso da Base de Conhecimento (KB-01 a KB-08)</h3>
+            <div class="bar-list" id="bars-kb"></div>
+          </div>
+
+          <div class="card">
+            <h3>Distribuição por Intenção</h3>
+            <div class="bar-list" id="bars-intencao"></div>
+          </div>
+        </div>
+
+        <div class="card audit-card" id="auditoria">
+          <div class="audit-head">
+            <div>
+              <h3>Log de Auditoria Anonimizado</h3>
+              <p class="audit-sub">Exibindo os registros mais recentes (eventos demo aparecem no topo com <code>demo_local</code>).</p>
+            </div>
+            <div class="field-inline">
+              <label for="filter-decisao">Filtrar decisão</label>
+              <select id="filter-decisao">
+                <option value="all">Todas</option>
+                <option value="auto_reply">auto_reply</option>
+                <option value="human_handoff">human_handoff</option>
+                <option value="blocked_policy">blocked_policy</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Evento</th>
+                  <th>Data/Hora (UTC)</th>
+                  <th>Contato</th>
+                  <th>WhatsApp Mascarado</th>
+                  <th>Decisão</th>
+                  <th>Intenção</th>
+                  <th>KB</th>
+                  <th>Score</th>
+                  <th>PII</th>
+                  <th>Tempo</th>
+                  <th>Origem</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção 6: Guardrails AI-01..AI-07, Templates & Footer -->
+    <section class="section section-alt" id="guardrails">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Governança, privacidade e autonomia operacional</p>
+            <h2>Guardrails Ativos (AI-01 a AI-07) &amp; Templates sem Lock-in</h2>
+          </div>
+          <p class="section-desc">
+            Todos os fluxos operam com credenciais exclusivas do cliente via variáveis de ambiente
+            (<code>.env</code>, <code>$env</code> no n8n e <code>PropertiesService</code> no Apps Script).
+          </p>
+        </div>
+
+        <div class="guardrail-grid" id="guardrails-grid"></div>
+
+        <div class="templates-grid">
+          <article class="card template-card">
+            <h3>Workflow n8n exportável</h3>
+            <p>
+              Nó de código executa sanitização, re-hash SHA-256 com <code>$env.PRIVACY_SALT</code>,
+              bloqueio anti-Prompt Injection, redação PII e desvio HITL via <code>$env.HUMAN_HANDOFF_WEBHOOK_URL</code>.
+            </p>
+            <code>integrations/n8n_whatsapp_ia_workflow.json</code>
+          </article>
+
+          <article class="card template-card">
+            <h3>Auditoria Google Sheets (Apps Script)</h3>
+            <p>
+              Webhook com <code>LockService</code>, <code>PropertiesService</code>, allowlist de decisão,
+              máscara estrita de telefone e proteção contra <em>Formula Injection</em> em planilhas.
+            </p>
+            <code>integrations/google_sheets_audit.gs</code>
+          </article>
+
+          <article class="card template-card">
+            <h3>Contratos &amp; Paridade Python ↔ JS</h3>
+            <p>
+              Motor de referência em <code>src/guardrails.py</code> e <code>src/triage_engine.py</code>
+              testado em CI contra o simulador web via Node VM em 10 cenários distintos.
+            </p>
+            <code>docs/F1_CONTRATOS_IA_HITL_E_LGPD.md</code>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AtendeIA WhatsApp Ops</strong>
+        <p>Projeto autoral de portfólio com dados 100% sintéticos. Nenhum dado pessoal ou empresa real é utilizado.</p>
+      </div>
+      <div class="footer-credit">
+        <p><strong>Wendell Barbosa Costa</strong></p>
+        <p>Tecnólogo em Ciência de Dados e Inteligência Artificial · Instituto Infnet</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/sla_data.js"></script>
+  <script src="assets/js/whatsapp_simulator.js"></script>
+  <script src="assets/js/sla_dashboard.js"></script>
+</body>
+</html>
