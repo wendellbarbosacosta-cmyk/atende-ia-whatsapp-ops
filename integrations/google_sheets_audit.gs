@@ -3,7 +3,8 @@
  * Configure em Project Settings -> Script Properties:
  *   SPREADSHEET_ID  (obrigatório)
  *   SHEET_NAME      (opcional, padrão: "Audit_AtendeIA")
- *   PRIVACY_SALT    (recomendado para rehash SHA-256 server-side)
+ *   PRIVACY_SALT    (obrigatório em produção para rehash SHA-256 server-side)
+ *   WEBHOOK_TOKEN   (opcional, recomendado para autenticar chamadas ao Web App)
  */
 
 var DECISOES_VALIDAS = {
@@ -14,6 +15,9 @@ var DECISOES_VALIDAS = {
 
 var MASK_RE = /^\(\d{2}\) \*{4,5}-\d{4}$/;
 var HASH_RE = /^[a-f0-9]{64}$/;
+var CPF_RE = /(?<!\d)(?:\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11})(?!\d)/g;
+var EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+var PHONE_RE = /(?<!\d)(?:\+?55[\s.-]?)?\(?\d{2}\)?[\s.-]?9?\d{4}[\s.-]?\d{4}(?!\d)/g;
 
 function respostaJson(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(
@@ -34,6 +38,24 @@ function sanitizarCelula(valor, maxLen) {
     return "'" + limpo;
   }
   return limpo;
+}
+
+function redigirPii(texto) {
+  var total = 0;
+  var saida = String(texto || "");
+  saida = saida.replace(CPF_RE, function () {
+    total += 1;
+    return "[CPF_OMITIDO]";
+  });
+  saida = saida.replace(EMAIL_RE, function () {
+    total += 1;
+    return "[EMAIL_OMITIDO]";
+  });
+  saida = saida.replace(PHONE_RE, function () {
+    total += 1;
+    return "[TELEFONE_OMITIDO]";
+  });
+  return { texto: saida, total: total };
 }
 
 function sha256Hex(texto) {
@@ -59,16 +81,25 @@ function doPost(e) {
     var props = PropertiesService.getScriptProperties();
     var spreadsheetId = props.getProperty("SPREADSHEET_ID") || "";
     var sheetName = props.getProperty("SHEET_NAME") || "Audit_AtendeIA";
-    var salt = props.getProperty("PRIVACY_SALT") || "";
+    var salt = String(props.getProperty("PRIVACY_SALT") || "").trim();
+    var expectedToken = String(props.getProperty("WEBHOOK_TOKEN") || "").trim();
     if (!spreadsheetId) {
       return respostaJson({ ok: false, error: "SPREADSHEET_ID não configurado." });
     }
 
     var body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    if (expectedToken && String(body.webhook_token || "").trim() !== expectedToken) {
+      return respostaJson({ ok: false, error: "Token inválido." });
+    }
+
     var mask = sanitizarCelula(body.whatsapp_mascarado, 30);
-    var clientHash = String(body.contato_hash_sha256 || "").trim().toLowerCase();
+    var clientHash = typeof body.contato_hash_sha256 === "string"
+      ? body.contato_hash_sha256.trim().toLowerCase()
+      : "";
     var decisao = sanitizarCelula(body.decisao, 30);
-    var msg = sanitizarCelula(body.mensagem_sanitizada, 500);
+    var msgBruta = typeof body.mensagem_sanitizada === "string"
+      ? sanitizarCelula(body.mensagem_sanitizada, 500)
+      : "";
 
     if (!MASK_RE.test(mask)) {
       return respostaJson({ ok: false, error: "whatsapp_mascarado inválido (sem PII bruto)." });
@@ -79,15 +110,28 @@ function doPost(e) {
     if (!DECISOES_VALIDAS[decisao]) {
       return respostaJson({ ok: false, error: "decisao inválida." });
     }
-    if (msg.length < 2) {
+    if (msgBruta.length < 2) {
       return respostaJson({ ok: false, error: "mensagem_sanitizada obrigatória." });
     }
 
+    var piiRed = redigirPii(msgBruta);
+    var msg = sanitizarCelula(piiRed.texto, 500);
     var hashFinal = salt ? sha256Hex(salt + ":" + clientHash) : clientHash;
-    var scoreNum = Number(body.grounding_score);
-    var score = isFinite(scoreNum) && scoreNum >= 0 && scoreNum <= 1 ? Number(scoreNum.toFixed(2)) : 0;
-    var piiNum = Number(body.pii_redigido_qtd);
-    var piiQtd = isFinite(piiNum) && piiNum >= 0 ? Math.floor(piiNum) : 0;
+
+    var score = (
+      typeof body.grounding_score === "number" &&
+      isFinite(body.grounding_score) &&
+      body.grounding_score >= 0 &&
+      body.grounding_score <= 1
+    ) ? Number(body.grounding_score.toFixed(2)) : 0;
+
+    var piiInput = (
+      typeof body.pii_redigido_qtd === "number" &&
+      isFinite(body.pii_redigido_qtd) &&
+      body.pii_redigido_qtd >= 0
+    ) ? Math.floor(body.pii_redigido_qtd) : 0;
+    var piiQtd = piiInput + piiRed.total;
+
     var eventId = sanitizarCelula(body.event_id || "AUD-" + Date.now(), 40);
 
     var ss = SpreadsheetApp.openById(spreadsheetId);

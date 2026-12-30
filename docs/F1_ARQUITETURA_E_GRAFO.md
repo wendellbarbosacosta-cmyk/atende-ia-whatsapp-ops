@@ -38,14 +38,20 @@ flowchart TD
     SYN_PY --> DATA_JS["site/assets/js/sla_data.js"]
     N8N["integrations/n8n_whatsapp_ia_workflow.json"] --> T2["tests/test_f2_sintetico_e_integracoes.py"]
     GS["integrations/google_sheets_audit.gs"] --> T2
-    INDEX["site/index.html"] --> CSS["site/assets/css/styles.css"]
-    INDEX --> CFG_JS["site/assets/js/config.js"]
-    INDEX --> DATA_JS
-    INDEX --> SIM_JS["site/assets/js/whatsapp_simulator.js"]
-    INDEX --> DASH_JS["site/assets/js/sla_dashboard.js"]
-    DASH_JS --> DATA_JS
-    SIM_JS --> CFG_JS
+    CFG_JS["site/assets/js/config.js"] --> SIM_JS["site/assets/js/whatsapp_simulator.js"]
+    DATA_JS --> DASH_JS["site/assets/js/sla_dashboard.js"]
+    SIM_JS --> DASH_JS
+    CSS["site/assets/css/styles.css"] --> INDEX["site/index.html"]
+    CFG_JS --> INDEX
+    DATA_JS --> INDEX
+    SIM_JS --> INDEX
+    DASH_JS --> INDEX
     COV["src/generate_cover.py"] --> CAPA["outputs/capa_atende_ia_1280x769.png"]
+    CAPA --> OG["site/assets/img/og-atende-ia.png"]
+    OG --> INDEX
+    INDEX --> T3["tests/test_f3_simulador_e_painel.py"]
+    OG --> T4["tests/test_f4_capa_og_e_handover.py"]
+    INDEX --> T5["tests/test_f5_e2e_e_auditoria.py"]
 ```
 
 ---
@@ -54,7 +60,7 @@ flowchart TD
 
 | # | Seção | Objetivo | Elementos Principais |
 |---|-------|----------|----------------------|
-| 1 | **Header Executivo** | Navegação e selo | Marca `AtendeIA WhatsApp Ops`, selo `100% Dados Sintéticos · Zero Lock-in`, âncoras (`Simulador`, `KPIs`, `Intenções`, `Guardrails`, `Auditoria`) |
+| 1 | **Header Executivo** | Navegação e selo | Marca `AtendeIA WhatsApp Ops`, selo `100% Dados Sintéticos · Zero Lock-in`, âncoras (`Simulador`, `KPIs`, `Intenções`, `Auditoria`, `Guardrails`) |
 | 2 | **Hero & Resumo Arquitetura** | Proposta em 5 s | H1 focado em IA aterrada + HITL + LGPD, 3 métricas-chave de retenção/TMA e atalho direto para testar o simulador |
 | 3 | **Simulador Interativo WhatsApp (`#simulador`)** | Testar casos reais | 5 botões rápidos (`Horário/Endereço`, `Preços/Planos`, `Pedir Humano`, `Reembolso`, `Prompt Injection`), campo de mensagem livre, slider/input de limiar `0.50–0.95` e card de decisão (`auto_reply` / `human_handoff` / `blocked_policy`, `kb_id`, `grounding_score`, PII redigido) |
 | 4 | **KPIs de Operação & SLA (`#kpis`)** | Impacto de negócio | 500 atendimentos (`seed=42`), taxa de resolução automática, transbordo HITL, bloqueios de segurança, TMA antes/depois e PII protegido |

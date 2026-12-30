@@ -39,8 +39,13 @@
   const state = {
     filterDecisao: "all",
     demoEvents: SIM.loadDemoEvents(),
+    nextDemoSeq: 1,
     lastResult: null
   };
+  state.nextDemoSeq = state.demoEvents.reduce(function (mx, ev) {
+    const m = /^DEMO-(\d+)$/.exec(ev.event_id || "");
+    return m ? Math.max(mx, Number(m[1]) + 1) : mx;
+  }, 1);
 
   function el(id) {
     return document.getElementById(id);
@@ -340,7 +345,7 @@
     setText(
       "kpi-total-sub",
       data.demoCount > 0
-        ? "500 sintéticos + " + data.demoCount + " demo da sessão"
+        ? BASE.kpis.total_atendimentos + " sintéticos + " + data.demoCount + " demo da sessão"
         : "Base sintética (seed=" + BASE.seed + ")"
     );
 
@@ -464,7 +469,8 @@
   function runSimulation(telefone, mensagem, limiar) {
     try {
       const res = SIM.avaliarMensagemWhatsapp(mensagem, limiar);
-      const nextSeq = state.demoEvents.length + 1;
+      const nextSeq = state.nextDemoSeq;
+      state.nextDemoSeq += 1;
       const auditEvent = SIM.createAuditEvent(telefone, res, nextSeq);
       state.demoEvents = SIM.saveDemoEvent(auditEvent);
       state.lastResult = res;
@@ -528,6 +534,7 @@
       clearBtn.addEventListener("click", function () {
         SIM.clearDemoEvents();
         state.demoEvents = [];
+        state.nextDemoSeq = 1;
         renderDashboard();
         setStatus("Eventos demo removidos. Painel restaurado para a base sintética (500).", false);
       });

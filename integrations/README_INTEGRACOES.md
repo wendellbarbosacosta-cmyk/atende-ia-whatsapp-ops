@@ -5,7 +5,7 @@ Templates prontos para importar na **conta do próprio cliente**, mantendo **zer
 1. **n8n Workflow ([n8n_whatsapp_ia_workflow.json](n8n_whatsapp_ia_workflow.json))**
    - Importe no n8n do cliente (`Workflows → Import from File`).
    - Defina nas variáveis de ambiente do n8n:
-     - `PRIVACY_SALT` (salt aleatório para rehash SHA-256 server-side)
+     - `PRIVACY_SALT` (**obrigatório em produção** — salt aleatório para rehash SHA-256 server-side; não deixe vazio fora de testes locais)
      - `GOOGLE_SHEETS_SPREADSHEET_ID` (ID da planilha de auditoria do cliente)
      - `LLM_CONFIDENCE_THRESHOLD` (padrão `0.72`, faixa `0.50`–`0.95`)
      - `HUMAN_HANDOFF_WEBHOOK_URL` (endpoint da fila humana / Slack / Chatwoot / CRM)
@@ -21,6 +21,7 @@ Templates prontos para importar na **conta do próprio cliente**, mantendo **zer
    - Em *Extensões → Apps Script*, cole o código e configure em *Configurações do Projeto → Propriedades do Script*:
      - `SPREADSHEET_ID`
      - `SHEET_NAME` (`Audit_AtendeIA`)
-     - `PRIVACY_SALT`
+     - `PRIVACY_SALT` (**obrigatório em produção**)
+     - `WEBHOOK_TOKEN` (opcional, recomendado para autenticar chamadas ao Web App via `body.webhook_token`)
    - Publique como *App da Web* (executando como proprietário, acesso conforme política interna do cliente).
-   - O `doPost` valida máscara estrita, hash SHA-256, `decisao` allowlist, aplica proteção contra Formula Injection e força `modo_envio = "webhook_ok"`.
+   - O `doPost` valida máscara estrita, hash SHA-256, `decisao` allowlist, aplica redação de PII em defesa em profundidade, proteção contra Formula Injection e força `modo_envio = "webhook_ok"`.
