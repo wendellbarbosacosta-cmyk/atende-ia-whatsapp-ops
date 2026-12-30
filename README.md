@@ -10,22 +10,35 @@ Demonstrar uma arquitetura pronta para produção que responde exatamente à pri
 2. **Triagem Aterrada + HITL (`src/triage_engine.py`):** responde somente com base em artigos verificados da Base de Conhecimento (`grounding_score >= 0.72`). Casos de baixa confiança, reclamação, reembolso ou pedido explícito de atendente são encaminhados automaticamente para **transbordo humano (`human_handoff`)**.
 3. **Simulador Web Interativo, n8n & Painel de SLA (F2–F5):** templates exportáveis n8n + Google Sheets, simulador interativo de conversas no navegador (paridade Python ↔ JS) e métricas de resolução automática, redução de TMA e auditoria LGPD.
 
+## KPIs da Base Sintética (`seed=42`, 30 dias)
+
+| Indicador | Valor |
+|---|---|
+| Total de atendimentos | **500** (`2026-12-01` a `2026-12-30`, 8 artigos KB ativos) |
+| Resolução automática (`auto_reply`) | **401** (**80,2%**) |
+| Transbordo humano (`human_handoff`) | **78** (**15,6%**) |
+| Bloqueios de política (`blocked_policy`) | **21** (**4,2%**) |
+| PII redigido (LGPD) / Telefones brutos | **30** ocorrências · **0** telefones brutos |
+| TMA (sem IA → com IA) | **239,2 s → 22,8 s** (**-90,5%**) |
+
 ## Roadmap em Fases (F1–F5)
 
-- **F1: (Em andamento)** Arquitetura em grafos (Mermaid em texto), Design System Indigo/Esmeralda, contratos `AI-01`–`AI-07`, `src/guardrails.py`, `src/triage_engine.py` (8 artigos KB), testes e CI.
-- **F2: (Planejada)** Gerador sintético de 500 atendimentos (`seed=42`), resumo JSON/JS de SLA e templates endurecidos de produção (`n8n` + Google Apps Script).
+- **F1: (Concluída)** Arquitetura em grafos (Mermaid em texto), Design System Indigo/Esmeralda, contratos `AI-01`–`AI-07`, `src/guardrails.py`, `src/triage_engine.py` (8 artigos KB), testes e CI.
+- **F2: (Concluída)** Gerador sintético de 500 atendimentos (`seed=42`), resumo JSON/JS de SLA (`outputs/atende_sla_resumo.json`, `site/assets/js/sla_data.js`) e templates endurecidos de produção (`integrations/n8n_whatsapp_ia_workflow.json` + `integrations/google_sheets_audit.gs` + guia sem lock-in).
 - **F3: (Planejada)** Simulador interativo de WhatsApp + Painel de Auditoria/SLA Web (CSP estrita, zero `.style.`/`innerHTML`, paridade exata Python ↔ JS).
 - **F4: (Planejada)** Capa de portfólio `1280×769` + `og:image` + guia técnico de prompts/handover sem lock-in.
 - **F5: (Planejada)** Testes E2E (Node VM + navegador real), auditoria independente, deploy GitHub Pages e publicação nos portfólios.
 
-## Documentação da F1
+## Documentação
 
 - [Arquitetura e Engenharia de Grafos](docs/F1_ARQUITETURA_E_GRAFO.md)
 - [Contratos de IA, HITL, Guardrails & LGPD](docs/F1_CONTRATOS_IA_HITL_E_LGPD.md)
+- [Guia de Integrações (n8n & Google Sheets)](integrations/README_INTEGRACOES.md)
 
-## Como executar lint e testes
+## Como executar gerador, lint e testes
 
 ```bash
+python -m src.synthetic_conversations
 ruff check src tests
 python -m pytest -v
 ```
